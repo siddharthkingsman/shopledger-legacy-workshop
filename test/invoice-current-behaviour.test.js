@@ -72,6 +72,58 @@ test('invoice uses checkout coupon discount and post-discount taxable amount', f
   });
 });
 
+test('invoice matches reported SAVE10 orders, HSN slabs, and all-18% order', function () {
+  var orders = [
+    {
+      id: 1002,
+      coupon: 'SAVE10',
+      items: [
+        { id: 1, name: 'Indrayani Basmati Rice 5kg', sku: 'GRN-001', hsn: '1006', price: 640, qty: 1 },
+        { id: 2, name: 'Cold-Pressed Sunflower Oil 1L', sku: 'OIL-001', hsn: '1512', price: 190, qty: 2 }
+      ],
+      expected: { subtotal: 1020, discount: 102, tax: 45.9, total: 963.9 },
+      expectedRates: [5, 5]
+    },
+    {
+      id: 1004,
+      coupon: 'SAVE10',
+      items: [{ id: 3, name: 'Cold-Pressed Groundnut Oil 5L', sku: 'OIL-002', hsn: '1508', price: 1120, qty: 2 }],
+      expected: { subtotal: 2240, discount: 150, tax: 104.5, total: 2194.5 },
+      expectedRates: [5]
+    },
+    {
+      id: 1007,
+      coupon: '',
+      items: [
+        { id: 4, name: 'A2 Gir Cow Ghee 500ml', sku: 'DRY-001', hsn: '0405', price: 450, qty: 2 },
+        { id: 5, name: 'Cold-Pressed Sunflower Oil 1L', sku: 'OIL-001', hsn: '1512', price: 190, qty: 2 }
+      ],
+      expected: { subtotal: 1280, discount: 0, tax: 127, total: 1407 },
+      expectedRates: [12, 5]
+    },
+    {
+      id: 1008,
+      coupon: '',
+      items: [
+        { id: 6, name: 'Assam CTC Masala Chai 250g', sku: 'BEV-001', hsn: '0902', price: 140, qty: 1 },
+        { id: 7, name: 'Kokum Sherbet Concentrate 750ml', sku: 'BEV-003', hsn: '2106', price: 180, qty: 2 }
+      ],
+      expected: { subtotal: 500, discount: 0, tax: 90, total: 590 },
+      expectedRates: [18, 18]
+    }
+  ];
+
+  orders.forEach(function (order) {
+    var checkout = pricing.computeTotals(order.items, order.coupon);
+    var billed = invoice.computeInvoiceFigures(order);
+
+    assert.deepEqual({ subtotal: billed.subtotal, discount: billed.discount, tax: billed.tax, total: billed.total }, order.expected);
+    assert.deepEqual(billed.rows.map(function (row) { return row.gstPercent; }), order.expectedRates);
+    assert.equal(billed.tax, checkout.tax);
+    assert.equal(billed.total, checkout.total);
+  });
+});
+
 test('invoice displays its total and omits the ledger mismatch notice when totals match', function () {
   var order = {
     id: 1003,
