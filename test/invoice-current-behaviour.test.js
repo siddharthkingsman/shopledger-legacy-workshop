@@ -75,6 +75,16 @@ test('invoice uses checkout coupon discount and post-discount taxable amount', f
 test('invoice matches reported SAVE10 orders, HSN slabs, and all-18% order', function () {
   var orders = [
     {
+      id: 1001,
+      coupon: '',
+      items: [
+        { id: 8, name: 'Assam CTC Masala Chai 250g', sku: 'BEV-001', hsn: '0902', price: 140, qty: 2 },
+        { id: 9, name: 'Unpolished Toor Dal 1kg', sku: 'GRN-002', hsn: '0713', price: 165, qty: 2 }
+      ],
+      expected: { subtotal: 610, discount: 0, tax: 66.9, total: 676.9 },
+      expectedRates: [18, 5]
+    },
+    {
       id: 1002,
       coupon: 'SAVE10',
       items: [
